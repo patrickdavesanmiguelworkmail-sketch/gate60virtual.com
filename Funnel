@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gate 60 Virtual — Training Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #080B12;
+    --bg-char: #111827;
+    --white: #FFFFFF;
+    --gray-soft: #CBD5E1;
+    --gray-muted: #94A3B8;
+    --gold: #F5B84B;
+    --orange: #F97316;
+    --blue-glow: #38BDF8;
+    --purple: #A855F7;
+    --gold-dim: rgba(245,184,75,0.15);
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --glow-gold: 0 0 30px rgba(245,184,75,0.3);
+    --glow-blue: 0 0 30px rgba(56,189,248,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── CANVAS BACKGROUND ── */
+  #bg-canvas {
+    position: fixed; inset: 0;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── GRID OVERLAY ── */
+  .grid-overlay {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0; pointer-events: none;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse {
+    0%,100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 40px); max-width: 1100px;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(8,11,18,0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 60px;
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 0 40px rgba(245,184,75,0.1); }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; font-weight: 700; color: var(--bg-deep);
+    box-shadow: 0 0 14px rgba(245,184,75,0.4);
+    flex-shrink: 0;
+  }
+  .nav-text { line-height: 1.2; }
+  .nav-text span:first-child { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--white); }
+  .nav-text span:last-child { display: block; font-size: 9px; font-weight: 500; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+  .nav-pill {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    color: var(--gray-muted); text-transform: uppercase;
+    padding: 6px 14px; border: 1px solid var(--glass-border);
+    border-radius: 30px; background: var(--glass);
+  }
+  .nav-mobile-hide { display: flex; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+  .hero-container {
+    max-width: 1100px; width: 100%; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,184,75,0.1); border: 1px solid rgba(245,184,75,0.25);
+    border-radius: 30px; padding: 6px 16px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 6vw, 80px);
+    font-weight: 700; line-height: 1.0;
+    letter-spacing: -0.02em;
+    animation: fadeSlideUp 0.9s 0.1s ease both;
+  }
+  .hero-headline .line1 { display: block; color: var(--white); }
+  .hero-headline .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc {
+    margin-top: 20px;
+    font-size: 16px; color: var(--gray-soft); max-width: 440px; line-height: 1.7;
+    animation: fadeSlideUp 1s 0.2s ease both;
+  }
+  .hero-scripture {
+    margin-top: 16px;
+    font-size: 12px; color: var(--gray-muted); letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 8px;
+    animation: fadeSlideUp 1s 0.3s ease both;
+  }
+  .hero-scripture::before {
+    content: ''; width: 24px; height: 1px; background: var(--gold); opacity: 0.5;
+  }
+  .hero-buttons {
+    display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap;
+    animation: fadeSlideUp 1s 0.4s ease both;
+  }
+  .btn-primary {
+    padding: 14px 32px; border-radius: 50px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--bg-deep); font-weight: 700; font-size: 14px;
+    border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 0 24px rgba(245,184,75,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%); transition: transform 0.5s;
+  }
+  .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 40px rgba(245,184,75,0.5); }
+  .btn-primary:hover::after { transform: translateX(100%); }
+  .btn-glass {
+    padding: 14px 32px; border-radius: 50px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--white); font-weight: 600; font-size: 14px;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .btn-glass:hover { transform: translateY(-2px); border-color: rgba(245,184,75,0.3); box-shadow: 0 0 20px rgba(245,184,75,0.1); }
+
+  /* ── HERO VISUAL ── */
+  .hero-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    height: 480px;
+    animation: fadeSlideUp 1s 0.3s ease both;
+  }
+  .gate-wrapper {
+    position: relative; width: 280px; height: 360px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gate-glow {
+    position: absolute; inset: -40px;
+    background: radial-gradient(ellipse at center, rgba(245,184,75,0.15) 0%, transparent 70%);
+    animation: gateGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes gateGlow { from { opacity: 0.5; transform: scale(0.9); } to { opacity: 1; transform: scale(1.1); } }
+
+  .gate-svg { position: relative; z-index: 2; width: 200px; }
+
+  /* Floating mini-cards */
+  .float-card {
+    position: absolute;
+    background: rgba(17,24,39,0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    backdrop-filter: blur(12px);
+    font-size: 12px;
+    z-index: 3;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .float-card-1 { top: 20px; left: -60px; animation: float1 5s ease-in-out infinite; }
+  .float-card-2 { bottom: 60px; right: -50px; animation: float2 6s ease-in-out infinite; }
+  .float-card-3 { bottom: 160px; left: -80px; animation: float3 4.5s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translateY(0px);} 50%{transform:translateY(-12px);} }
+  @keyframes float2 { 0%,100%{transform:translateY(0px);} 50%{transform:translateY(-8px);} }
+  @keyframes float3 { 0%,100%{transform:translateY(0px);} 50%{transform:translateY(-15px);} }
+
+  .fc-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  .fc-val { font-size: 18px; font-weight: 700; color: var(--white); }
+  .fc-sub { font-size: 10px; color: var(--gray-muted); margin-top: 2px; }
+  .fc-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; box-shadow: 0 0 8px #22c55e; margin-right: 4px; }
+
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── PROGRESS ── */
+  .progress-section {
+    position: relative; z-index: 1;
+    padding: 0 24px 60px;
+  }
+  .progress-card {
+    max-width: 1100px; margin: 0 auto;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 32px 40px;
+    backdrop-filter: blur(10px);
+  }
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .progress-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; }
+  .progress-count { font-size: 14px; color: var(--gray-muted); }
+  .progress-track {
+    height: 6px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    box-shadow: 0 0 12px rgba(245,184,75,0.5);
+    transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ── TABS ── */
+  .tabs-section {
+    position: relative; z-index: 1;
+    padding: 0 24px 20px;
+  }
+  .tabs-wrapper {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 28px; border-radius: 50px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--gray-muted); font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.15); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border-color: transparent;
+    color: var(--bg-deep);
+    box-shadow: 0 0 20px rgba(245,184,75,0.4);
+  }
+
+  /* ── DAY PANELS ── */
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  /* ── SECTION CONTAINER ── */
+  .section-wrap {
+    position: relative; z-index: 1;
+    padding: 50px 24px;
+  }
+  .section-inner {
+    max-width: 1100px; margin: 0 auto;
+  }
+  .day-grid {
+    display: grid; grid-template-columns: 340px 1fr; gap: 32px; align-items: start;
+  }
+
+  /* ── LEFT SIDEBAR CARD ── */
+  .day-intro-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 36px 32px;
+    backdrop-filter: blur(10px); position: sticky; top: 90px;
+  }
+  .day-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 100px; font-weight: 700; line-height: 0.9;
+    background: linear-gradient(135deg, rgba(245,184,75,0.15), rgba(245,184,75,0.04));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .day-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 700; line-height: 1.2;
+    margin-bottom: 10px; color: var(--white);
+  }
+  .day-subtitle { font-size: 13px; color: var(--gray-muted); line-height: 1.7; margin-bottom: 28px; }
+
+  .quote-card {
+    background: rgba(245,184,75,0.06); border: 1px solid rgba(245,184,75,0.15);
+    border-radius: 14px; padding: 20px;
+    margin-top: 4px;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; font-style: italic; line-height: 1.6;
+    color: var(--gray-soft); margin-bottom: 10px;
+  }
+  .quote-ref { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+
+  /* ── TASK CARDS ── */
+  .tasks-col { display: flex; flex-direction: column; gap: 20px; }
+
+  .task-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 28px 32px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .task-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245,184,75,0.3), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .task-card:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(0,0,0,0.3), 0 0 30px rgba(245,184,75,0.06); border-color: rgba(245,184,75,0.2); }
+  .task-card:hover::before { opacity: 1; }
+
+  .task-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .task-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+    padding: 4px 12px; border-radius: 30px; text-transform: uppercase;
+    background: rgba(245,184,75,0.12); border: 1px solid rgba(245,184,75,0.2); color: var(--gold);
+  }
+  .task-badge.blue { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.2); color: var(--blue-glow); }
+  .task-badge.purple { background: rgba(168,85,247,0.12); border-color: rgba(168,85,247,0.2); color: var(--purple); }
+  .task-badge.orange { background: rgba(249,115,22,0.12); border-color: rgba(249,115,22,0.2); color: var(--orange); }
+
+  .task-title {
+    font-size: 20px; font-weight: 700; color: var(--white); margin-bottom: 10px;
+    font-family: 'Cormorant Garamond', serif; letter-spacing: 0.01em;
+  }
+  .task-desc { font-size: 13px; color: var(--gray-muted); line-height: 1.75; margin-bottom: 20px; }
+
+  .task-reqs {
+    background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;
+    border-left: 2px solid rgba(245,184,75,0.3);
+  }
+  .task-reqs-label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+  .task-reqs ul { list-style: none; }
+  .task-reqs li {
+    font-size: 12px; color: var(--gray-soft); padding: 4px 0;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .task-reqs li::before { content: '→'; color: var(--gold); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+
+  .task-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-task {
+    padding: 10px 22px; border-radius: 50px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--bg-deep); font-weight: 700; font-size: 12px;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 0 16px rgba(245,184,75,0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-task::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%); transition: transform 0.4s;
+  }
+  .btn-task:hover { transform: translateY(-2px); box-shadow: 0 0 28px rgba(245,184,75,0.45); }
+  .btn-task:hover::after { transform: translateX(100%); }
+
+  .btn-task-glass {
+    padding: 10px 22px; border-radius: 50px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--white); font-weight: 600; font-size: 12px;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .btn-task-glass:hover { transform: translateY(-2px); border-color: rgba(245,184,75,0.3); }
+
+  /* ── TIPS CARD ── */
+  .tips-card {
+    background: rgba(56,189,248,0.04); border: 1px solid rgba(56,189,248,0.12);
+    border-radius: 20px; padding: 28px 32px;
+    backdrop-filter: blur(10px);
+  }
+  .tips-label { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--blue-glow); text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .tips-label::before { content: '◆'; font-size: 8px; }
+  .tips-card ul { list-style: none; }
+  .tips-card li {
+    font-size: 13px; color: var(--gray-soft); padding: 6px 0;
+    display: flex; gap: 10px; align-items: flex-start;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .tips-card li:last-child { border-bottom: none; }
+  .tips-card li::before { content: '·'; color: var(--blue-glow); font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: -2px; }
+
+  /* ── SUBMISSION ── */
+  .submission-section {
+    position: relative; z-index: 1;
+    padding: 60px 24px;
+  }
+  .submission-inner { max-width: 1100px; margin: 0 auto; }
+  .section-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+  .section-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 50px); font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+  }
+  .section-desc { font-size: 14px; color: var(--gray-muted); max-width: 580px; line-height: 1.7; margin-bottom: 40px; }
+
+  .submission-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start;
+  }
+  .sub-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 32px;
+    backdrop-filter: blur(10px);
+  }
+  .sub-card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+  .sub-steps { counter-reset: step; list-style: none; }
+  .sub-steps li {
+    counter-increment: step;
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px; color: var(--gray-soft);
+  }
+  .sub-steps li:last-child { border-bottom: none; }
+  .sub-steps li::before {
+    content: counter(step); flex-shrink: 0;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--bg-deep); font-size: 10px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  .req-group { margin-bottom: 20px; }
+  .req-group-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-muted); margin-bottom: 10px; }
+  .req-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .req-tag {
+    font-size: 11px; font-weight: 600; padding: 6px 14px; border-radius: 30px;
+    background: rgba(245,184,75,0.08); border: 1px solid rgba(245,184,75,0.15); color: var(--gray-soft);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .req-tag::before { content: '◦'; color: var(--gold); }
+
+  .sub-cta-wrap {
+    background: rgba(245,184,75,0.05); border: 1px solid rgba(245,184,75,0.12);
+    border-radius: 20px; padding: 32px; text-align: center;
+    position: relative; overflow: hidden;
+    grid-column: 1 / -1;
+  }
+  .sub-cta-wrap::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(245,184,75,0.06) 0%, transparent 70%);
+  }
+  .sub-sheet-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 30px; padding: 6px 16px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #22c55e;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .sub-sheet-badge::before { content: '◉'; font-size: 8px; }
+  .sub-cta-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+  .sub-cta-note { font-size: 12px; color: var(--gray-muted); margin-top: 14px; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+  /* ── PLACEHOLDER ── */
+  .placeholder-card {
+    max-width: 1100px; margin: 0 auto;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 80px 40px;
+    backdrop-filter: blur(10px); text-align: center;
+  }
+  .ph-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 100px; font-weight: 700; line-height: 1;
+    background: linear-gradient(135deg, rgba(245,184,75,0.12), rgba(245,184,75,0.04));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 16px;
+  }
+  .ph-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 30px; padding: 6px 16px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--purple);
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+  .ph-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 700; color: var(--white); margin-bottom: 12px; }
+  .ph-desc { font-size: 14px; color: var(--gray-muted); max-width: 400px; margin: 0 auto; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--glass-border);
+    padding: 36px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 10px; }
+  .footer-brand .nav-badge { width: 28px; height: 28px; font-size: 9px; border-radius: 8px; }
+  .footer-brand-name { font-size: 13px; font-weight: 700; color: var(--white); }
+  .footer-copy { font-size: 11px; color: var(--gray-muted); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ORBS ── */
+  .orb {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(80px); opacity: 0.08;
+    animation: orbFloat 20s ease-in-out infinite;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--gold); top: -100px; right: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--blue-glow); bottom: 200px; left: -100px; animation-delay: -7s; }
+  .orb3 { width: 300px; height: 300px; background: var(--purple); top: 50%; right: 10%; animation-delay: -12s; }
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0); }
+    33% { transform: translate(30px,-40px); }
+    66% { transform: translate(-20px, 30px); }
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  }
+  .divider-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245,184,75,0.2), transparent);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero-container { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { height: 300px; }
+    .gate-wrapper { width: 200px; height: 260px; }
+    .gate-svg { width: 140px; }
+    .float-card-1 { left: 0; }
+    .float-card-3 { left: 0; }
+    .day-grid { grid-template-columns: 1fr; }
+    .day-intro-card { position: static; }
+    .submission-grid { grid-template-columns: 1fr; }
+    .sub-cta-wrap { grid-column: 1; }
+    .nav-mobile-hide { display: none; }
+  }
+  @media (max-width: 600px) {
+    .progress-card { padding: 20px; }
+    .task-card { padding: 20px; }
+    .day-intro-card { padding: 24px; }
+    .hero-buttons { flex-direction: column; }
+    .btn-primary, .btn-glass { text-align: center; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Grid -->
+<div class="grid-overlay"></div>
+
+<!-- Particle canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ═══ NAV ═══ -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="nav-badge">G60</div>
+    <div class="nav-text">
+      <span>Gate 60 Virtual</span>
+      <span>Training Hub</span>
+    </div>
+  </div>
+  <div class="nav-pill nav-mobile-hide">New Hire Onboarding</div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="hero-container">
+    <div class="hero-left">
+      <div class="hero-badge">5-Day Onboarding Program</div>
+      <h1 class="hero-headline">
+        <span class="line1">Built to Equip.</span>
+        <span class="line2">Designed to Prosper.</span>
+      </h1>
+      <p class="hero-desc">A structured 5-day training journey created to prepare you for excellence as a trainee at Gate 60 Virtual.</p>
+      <p class="hero-scripture">Inspired by Isaiah 60:11 — open gates, new opportunities, and continuous growth.</p>
+      <div class="hero-buttons">
+        <a href="#training" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Training
+        </a>
+        <a href="#training" class="btn-glass">
+          View Tasks
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="gate-wrapper">
+        <div class="gate-glow"></div>
+        <!-- Animated Gate SVG -->
+        <svg class="gate-svg" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gateGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F5B84B"/>
+              <stop offset="100%" stop-color="#F97316"/>
+            </linearGradient>
+            <linearGradient id="glowGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stop-color="#F5B84B" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Ground line -->
+          <line x1="20" y1="240" x2="180" y2="240" stroke="url(#gateGrad)" stroke-width="2" opacity="0.4"/>
+          <!-- Left pillar -->
+          <rect x="20" y="60" width="28" height="180" rx="4" fill="none" stroke="url(#gateGrad)" stroke-width="1.5" opacity="0.6"/>
+          <rect x="24" y="64" width="20" height="172" rx="2" fill="rgba(245,184,75,0.04)"/>
+          <!-- Right pillar -->
+          <rect x="152" y="60" width="28" height="180" rx="4" fill="none" stroke="url(#gateGrad)" stroke-width="1.5" opacity="0.6"/>
+          <rect x="156" y="64" width="20" height="172" rx="2" fill="rgba(245,184,75,0.04)"/>
+          <!-- Arch top -->
+          <path d="M20 70 Q20 20 100 20 Q180 20 180 70" fill="none" stroke="url(#gateGrad)" stroke-width="2" filter="url(#glow)"/>
+          <!-- Gate left door (opening animation) -->
+          <g style="transform-origin: 34px 150px; animation: openGateL 4s ease-in-out infinite alternate;">
+            <rect x="50" y="80" width="46" height="150" rx="3" fill="rgba(245,184,75,0.05)" stroke="rgba(245,184,75,0.3)" stroke-width="1"/>
+            <line x1="73" y1="80" x2="73" y2="230" stroke="rgba(245,184,75,0.15)" stroke-width="0.5"/>
+            <circle cx="90" cy="155" r="3" fill="url(#gateGrad)" opacity="0.7"/>
+          </g>
+          <!-- Gate right door -->
+          <g style="transform-origin: 166px 150px; animation: openGateR 4s ease-in-out infinite alternate;">
+            <rect x="104" y="80" width="46" height="150" rx="3" fill="rgba(245,184,75,0.05)" stroke="rgba(245,184,75,0.3)" stroke-width="1"/>
+            <line x1="127" y1="80" x2="127" y2="230" stroke="rgba(245,184,75,0.15)" stroke-width="0.5"/>
+            <circle cx="110" cy="155" r="3" fill="url(#gateGrad)" opacity="0.7"/>
+          </g>
+          <!-- Light beam through gate -->
+          <path d="M80 240 L65 180 L100 100 L135 180 L120 240Z" fill="url(#glowGrad)" opacity="0.3" style="animation: beamPulse 3s ease-in-out infinite;"/>
+          <!-- Crown detail -->
+          <path d="M85 24 L100 10 L115 24" fill="none" stroke="url(#gateGrad)" stroke-width="2" filter="url(#glow)"/>
+          <circle cx="100" cy="8" r="4" fill="url(#gateGrad)" filter="url(#glow)" style="animation: starPulse 2s ease-in-out infinite;"/>
+          <!-- Decorative lines on pillars -->
+          <line x1="28" y1="90" x2="44" y2="90" stroke="rgba(245,184,75,0.3)" stroke-width="1"/>
+          <line x1="28" y1="120" x2="44" y2="120" stroke="rgba(245,184,75,0.2)" stroke-width="1"/>
+          <line x1="28" y1="150" x2="44" y2="150" stroke="rgba(245,184,75,0.2)" stroke-width="1"/>
+          <line x1="156" y1="90" x2="172" y2="90" stroke="rgba(245,184,75,0.3)" stroke-width="1"/>
+          <line x1="156" y1="120" x2="172" y2="120" stroke="rgba(245,184,75,0.2)" stroke-width="1"/>
+          <line x1="156" y1="150" x2="172" y2="150" stroke="rgba(245,184,75,0.2)" stroke-width="1"/>
+        </svg>
+
+        <!-- Floating cards -->
+        <div class="float-card float-card-1">
+          <div class="fc-label">Training</div>
+          <div class="fc-val">Day 1–5</div>
+          <div class="fc-sub">Onboarding Program</div>
+        </div>
+        <div class="float-card float-card-2">
+          <div class="fc-label">Status</div>
+          <div class="fc-val"><span class="fc-dot"></span>Active</div>
+          <div class="fc-sub">Ready to begin</div>
+        </div>
+        <div class="float-card float-card-3">
+          <div class="fc-label">Tasks</div>
+          <div class="fc-val">13</div>
+          <div class="fc-sub">Total activities</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROGRESS ═══ -->
+<section class="progress-section reveal" id="training">
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-label">Overall Progress</span>
+      <span class="progress-count">0 of 13 tasks completed</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TABS ═══ -->
+<section class="tabs-section reveal">
+  <div class="tabs-wrapper">
+    <button class="tab-btn active" onclick="switchTab(1)">Day 1</button>
+    <button class="tab-btn" onclick="switchTab(2)">Day 2</button>
+    <button class="tab-btn" onclick="switchTab(3)">Day 3</button>
+    <button class="tab-btn" onclick="switchTab(4)">Day 4</button>
+    <button class="tab-btn" onclick="switchTab(5)">Day 5</button>
+  </div>
+</section>
+
+<!-- ═══ DAY 1 ═══ -->
+<div class="day-panel active" id="day-1">
+  <section class="section-wrap">
+    <div class="section-inner">
+      <div class="day-grid">
+        <!-- LEFT -->
+        <div>
+          <div class="day-intro-card reveal">
+            <div class="day-num">01</div>
+            <div class="day-title">Personality, Creativity & Self-Discovery</div>
+            <div class="day-subtitle">Understand your strengths, traits, working style, and creative execution skills.</div>
+            <div class="quote-card">
+              <div class="quote-text">"Your gates will remain open, welcoming opportunities, growth, and purpose."</div>
+              <div class="quote-ref">Inspired by Isaiah 60:11</div>
+            </div>
+          </div>
+        </div>
+        <!-- RIGHT -->
+        <div class="tasks-col">
+          <!-- Task 1 -->
+          <div class="task-card reveal">
+            <div class="task-header">
+              <span class="task-badge">Assessment</span>
+            </div>
+            <div class="task-title">Personality Test</div>
+            <div class="task-desc">Discover your personality type through this comprehensive assessment. Understanding your natural traits is the foundation of great teamwork, communication, and self-awareness as a trainee.</div>
+            <div class="task-reqs">
+              <div class="task-reqs-label">Requirements</div>
+              <ul>
+                <li>Complete the full personality assessment</li>
+                <li>Take a screenshot of your results</li>
+                <li>Save your personality type for submission</li>
+                <li>Be ready to share your result with your supervisor</li>
+              </ul>
+            </div>
+            <div class="task-actions">
+              <a href="https://www.16personalities.com/" target="_blank" class="btn-task">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Take Assessment
+              </a>
+            </div>
+          </div>
+
+          <!-- Task 2 -->
+          <div class="task-card reveal">
+            <div class="task-header">
+              <span class="task-badge blue">Design Activity</span>
+            </div>
+            <div class="task-title">Create 3 Graphic Designs</div>
+            <div class="task-desc">Create three unique graphic designs such as posters, social media graphics, announcement posts, or promotional layouts. This activity assesses your creativity, attention to detail, layout skills, typography, and ability to follow a professional brand style.</div>
+            <div class="task-reqs">
+              <div class="task-reqs-label">Design Requirements</div>
+              <ul>
+                <li>Create 3 unique graphic designs (posters, social media posts, announcement graphics, or promotional layouts)</li>
+                <li>Use Canva or any preferred design tool</li>
+                <li>Follow a clean, professional, and premium design style</li>
+                <li>Apply proper spacing, alignment, typography, and visual hierarchy</li>
+                <li>Make sure each design looks polished and ready for posting</li>
+                <li>Export each design as PNG or JPG, or prepare shareable Canva links</li>
+                <li>Save all 3 designs for submission</li>
+              </ul>
+            </div>
+            <div class="task-actions">
+              <a href="https://youtube.com/shorts/2-n_MWYrP68?si=q_T2-uIDAp_2eTIg" target="_blank" class="btn-task">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Watch Reference #1
+              </a>
+              <a href="https://youtube.com/shorts/zh01QtP-PrA?si=idtl-Awvok3QC_MC" target="_blank" class="btn-task-glass">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Watch Reference #2
+              </a>
+            </div>
+          </div>
+
+          <!-- Tips -->
+          <div class="tips-card reveal">
+            <div class="tips-label">Tips & Additional Info</div>
+            <ul>
+              <li>Answer the personality assessment honestly — there are no right or wrong answers.</li>
+              <li>Read the full description of your personality type to understand your strengths and blind spots.</li>
+              <li>For the graphic design task, focus on clean layout, readable text, good color balance, and professional presentation.</li>
+              <li>Avoid overcrowding the design. Make sure the message is easy to understand.</li>
+              <li>Use high-quality images, icons, and typography.</li>
+              <li>Save or screenshot your personality results.</li>
+              <li>Export all 3 graphic designs as PNG or JPG.</li>
+              <li>Submit your personality result together with your 3 completed graphic designs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ DAY 2 ═══ -->
+<div class="day-panel" id="day-2">
+  <section class="section-wrap">
+    <div class="section-inner">
+      <div class="day-grid">
+        <div>
+          <div class="day-intro-card reveal">
+            <div class="day-num">02</div>
+            <div class="day-title">GoHighLevel & Communication Foundations</div>
+            <div class="day-subtitle">Build your platform knowledge, listening skills, reading comprehension, and note-taking discipline for virtual work.</div>
+            <div class="quote-card">
+              <div class="quote-text">"Whatever you do, work at it with all your heart, as working for the Lord, not for human masters."</div>
+              <div class="quote-ref">Colossians 3:23</div>
+            </div>
+          </div>
+        </div>
+        <div class="tasks-col">
+          <div class="task-card reveal">
+            <div class="task-header">
+              <span class="task-badge orange">Platform Training</span>
+            </div>
+            <div class="task-title">GoHighLevel Training Video</div>
+            <div class="task-desc">Watch the GoHighLevel training video to understand the basic purpose of the platform, how it supports business operations, and why it is useful for CRM, funnels, automations, forms, pipelines, and client communication.</div>
+            <div class="task-reqs">
+              <div class="task-reqs-label">Requirements</div>
+              <ul>
+                <li>Watch the full GoHighLevel training video</li>
+                <li>Take notes while watching</li>
+                <li>Write down important terms: CRM, pipeline, automation, workflow, funnel, forms, contacts, and opportunities</li>
+                <li>List at least 5 key things you learned from the video</li>
+                <li>Save your notes — they may be reviewed or submitted</li>
+              </ul>
+            </div>
+            <div class="task-actions">
+              <a href="https://youtu.be/qFXDwCCDtdA?si=1cAtIBJ9BD4wzFF3" target="_blank" class="btn-task">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Watch GoHighLevel Training
+              </a>
+            </div>
+          </div>
+
+          <div class="task-card reveal">
+            <div class="task-header">
+              <span class="task-badge">Note Taking</span>
+            </div>
+            <div class="task-title">GoHighLevel Learning Notes</div>
+            <div class="task-desc">Create simple notes based on what you understood from the GoHighLevel video. Your notes should show that you watched, listened, and understood the main points.</div>
+            <div class="task-reqs">
+              <div class="task-reqs-label">Requirements</div>
+              <ul>
+                <li>Write at least 5 important takeaways from the video</li>
+                <li>Explain what GoHighLevel is in your own words</li>
+                <li>Write 2 examples of how GoHighLevel can help a business</li>
+                <li>Mention any part of the video that you found confusing or want to learn more about</li>
+                <li>Prepare your notes for submission through the tracker</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="task-card reveal">
+            <div class="task-header">
+              <span class="task-badge blue">Communication Assessment</span>
+            </div>
+            <div class="task-title">English Listening & Reading Quick Check</div>
+            <div class="task-desc">Complete the EF SET Quick Check to measure your English listening and reading comprehension. This helps evaluate how well you understand written and spoken English — critical for virtual assistant work, client communication, and training comprehension.</div>
+            <div class="task-reqs">
+              <div class="task-reqs-label">Requirements</div>
+              <ul>
+                <li>Complete the quick check in full</li>
+                <li>Finish both the listening and reading parts if available</li>
+                <li>Take a screenshot of your result</li>
+                <li>Save your score for submission</li>
+                <li>Be honest and complete the test without outside help</li>
+              </ul>
+            </div>
+            <div style="background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.12); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 12px; color: var(--gray-muted); line-height: 1.6;">
+              After completing the EF SET Quick Check, submit your reading and listening result in the official Gate 60 Virtual submission tracker.
+            </div>
+            <div class="task-actions">
+              <a href="https://www.efset.org/quick-check/" target="_blank" class="btn-task">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Take EF SET Quick Check
+              </a>
+              <a href="https://docs.google.com/spreadsheets/d/1zj7NmlUwMe3I6AeYwcDwHrQn2iRdaXnoAyKxYAgPVfk/edit?usp=sharing" target="_blank" class="btn-task-glass">
+                Submit EF SET Result
+              </a>
+            </div>
+          </div>
+
+          <div class="tips-card reveal">
+            <div class="tips-label">Tips & Additional Info</div>
+            <ul>
+              <li>Take notes while watching the GoHighLevel video — do not watch passively.</li>
+              <li>Pause the video when needed and write down important terms.</li>
+              <li>Focus on understanding the purpose of GoHighLevel, not memorizing every button.</li>
+              <li>For the EF SET Quick Check, find a quiet place before starting.</li>
+              <li>Use headphones if possible so you can hear the listening portion clearly.</li>
+              <li>Read each question carefully before answering.</li>
+              <li>Do not rush — the goal is to check your current skill level honestly.</li>
+              <li>Save screenshots of your EF SET result and your GoHighLevel notes.</li>
+              <li>Submit your Day 2 outputs using the official submission tracker.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ DAY 3 ═══ -->
+<div class="day-panel" id="day-3">
+  <section class="section-wrap">
+    <div class="section-inner">
+      <div class="placeholder-card reveal">
+        <div class="ph-num">03</div>
+        <div class="ph-badge">Coming Soon</div>
+        <div class="ph-title">Day 3 Training Module</div>
+        <div class="ph-desc">This training module is being prepared and will be available soon. Check back with your supervisor for the release date.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ DAY 4 ═══ -->
+<div class="day-panel" id="day-4">
+  <section class="section-wrap">
+    <div class="section-inner">
+      <div class="placeholder-card reveal">
+        <div class="ph-num">04</div>
+        <div class="ph-badge">Coming Soon</div>
+        <div class="ph-title">Day 4 Training Module</div>
+        <div class="ph-desc">This training module is being prepared and will be available soon. Check back with your supervisor for the release date.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ DAY 5 ═══ -->
+<div class="day-panel" id="day-5">
+  <section class="section-wrap">
+    <div class="section-inner">
+      <div class="placeholder-card reveal">
+        <div class="ph-num">05</div>
+        <div class="ph-badge">Coming Soon</div>
+        <div class="ph-title">Day 5 Training Module</div>
+        <div class="ph-desc">This training module is being prepared and will be available soon. Check back with your supervisor for the release date.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ DIVIDER ═══ -->
+<div class="section-divider" style="padding: 0 24px;">
+  <div class="divider-line"></div>
+</div>
+
+<!-- ═══ SUBMISSION ═══ -->
+<section class="submission-section" id="submission">
+  <div class="submission-inner">
+    <div class="reveal">
+      <div class="section-eyebrow">Training Outputs</div>
+      <h2 class="section-heading">Submit Your Work</h2>
+      <p class="section-desc">Once you finish your training activities, open the submission tracker and place your output links or file references in the correct columns.</p>
+    </div>
+
+    <div class="submission-grid">
+      <div class="sub-card reveal">
+        <div class="sub-card-title">How to Submit</div>
+        <ol class="sub-steps">
+          <li>Complete the required tasks for your training day.</li>
+          <li>Save screenshots, notes, results, Canva links, or file links.</li>
+          <li>Open the official submission tracker below.</li>
+          <li>Find your name or assigned row.</li>
+          <li>Paste your links, screenshots, or file references in the correct columns.</li>
+          <li>For Day 2, include your EF SET reading and hearing/listening result.</li>
+          <li>Double-check your links before finishing.</li>
+        </ol>
+      </div>
+
+      <div class="sub-card reveal">
+        <div class="sub-card-title">Submission Requirements</div>
+        <div class="req-group">
+          <div class="req-group-label">Day 1</div>
+          <div class="req-tags">
+            <span class="req-tag">Personality Screenshot</span>
+            <span class="req-tag">Personality Type</span>
+            <span class="req-tag">Design Link #1</span>
+            <span class="req-tag">Design Link #2</span>
+            <span class="req-tag">Design Link #3</span>
+          </div>
+        </div>
+        <div class="req-group">
+          <div class="req-group-label">Day 2</div>
+          <div class="req-tags">
+            <span class="req-tag">GoHighLevel Notes</span>
+            <span class="req-tag">Video Completion Proof</span>
+            <span class="req-tag">EF SET Reading</span>
+            <span class="req-tag">EF SET Listening</span>
+            <span class="req-tag">EF SET Score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-cta-wrap reveal">
+        <div class="sub-sheet-badge">Google Sheet · Live Tracker</div>
+        <div class="sub-cta-title">Open Submission Tracker</div>
+        <a href="https://docs.google.com/spreadsheets/d/1zj7NmlUwMe3I6AeYwcDwHrQn2iRdaXnoAyKxYAgPVfk/edit?usp=sharing" target="_blank" class="btn-primary" style="margin-top: 20px; display: inline-flex;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          Open Submission Tracker
+        </a>
+        <p class="sub-cta-note">Use the tracker to submit links to your screenshots, Canva designs, GoHighLevel notes, EF SET reading results, EF SET hearing/listening results, exported images, or uploaded files.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-brand">
+    <div class="nav-badge" style="width:28px;height:28px;font-size:9px;border-radius:8px;">G60</div>
+    <span class="footer-brand-name">Gate 60 Virtual</span>
+  </div>
+  <div class="footer-copy">© 2026 Gate 60 Virtual · New Hire Training Program · All rights reserved.</div>
+</footer>
+
+<style>
+  @keyframes openGateL {
+    from { transform: perspective(400px) rotateY(0deg); }
+    to { transform: perspective(400px) rotateY(-25deg); }
+  }
+  @keyframes openGateR {
+    from { transform: perspective(400px) rotateY(0deg); }
+    to { transform: perspective(400px) rotateY(25deg); }
+  }
+  @keyframes beamPulse {
+    0%,100% { opacity: 0.2; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes starPulse {
+    0%,100% { r: 4; opacity: 1; }
+    50% { r: 6; opacity: 0.7; }
+  }
+</style>
+
+<script>
+  // ─── Particle canvas ───
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      dx: (Math.random() - 0.5) * 0.3,
+      dy: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.4 + 0.1,
+      color: Math.random() > 0.5 ? '245,184,75' : '56,189,248'
+    });
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > W) p.dx *= -1;
+      if (p.y < 0 || p.y > H) p.dy *= -1;
+    });
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+
+  // ─── Navbar scroll ───
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ─── Tab switching ───
+  function switchTab(n) {
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('day-' + n).classList.add('active');
+    document.querySelectorAll('.tab-btn')[n - 1].classList.add('active');
+    // Re-run reveal for newly shown panel
+    revealAll();
+  }
+
+  // ─── Scroll reveal ───
+  const revealEls = () => document.querySelectorAll('.reveal');
+  function revealAll() {
+    revealEls().forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 60) el.classList.add('visible');
+    });
+  }
+  window.addEventListener('scroll', revealAll);
+  revealAll();
+
+  // ─── Progress bar animate on scroll ───
+  const progFill = document.getElementById('progress-fill');
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      progFill.style.width = '0%'; // stays 0, but triggers animation
+    }
+  }, { threshold: 0.5 });
+  io.observe(progFill);
+
+  // ─── Mouse glow ───
+  const glowEl = document.createElement('div');
+  glowEl.style.cssText = `position:fixed;pointer-events:none;z-index:0;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,184,75,0.04),transparent 70%);transform:translate(-50%,-50%);transition:left 0.6s ease,top 0.6s ease;`;
+  document.body.appendChild(glowEl);
+  document.addEventListener('mousemove', e => {
+    glowEl.style.left = e.clientX + 'px';
+    glowEl.style.top = e.clientY + 'px';
+  });
+</script>
+</body>
+</html>
